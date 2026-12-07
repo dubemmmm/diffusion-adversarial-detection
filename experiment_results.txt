@@ -1,0 +1,258 @@
+EXPERIMENT RESULTS
+Diffusion-reconstruction scores for detecting adversarial images
+Compiled 2026-12-07 from the notebooks and saved result files in this folder.
+
+Contents
+  1. CIFAR-10 detection (main experiment)
+  2. MNIST proof of concept (Phase 1, Gates 1-5)
+  3. Caveats that apply to these numbers
+
+
+======================================================================
+1. CIFAR-10 DETECTION (main experiment)
+   Source: cifar10_detection (1).ipynb, run on Colab GPU (CUDA)
+======================================================================
+
+1.1 Setup
+---------
+  Classifier          ResNet-18 for 32x32 images, trained 8 epochs, 11.2M parameters
+  Diffusion model     google/ddpm-cifar10-32 (pretrained DDPM), 35.7M parameters
+  Data split          500 calibration + 500 evaluation images from the CIFAR-10
+                      test set, fixed seed 0, no overlap
+  Clean accuracy      90.4% (calibration), 90.8% (evaluation)
+  Correctly classified clean images
+                      452 (calibration), 454 (evaluation)
+  Attacks             FGSM and PGD (10 steps), untargeted, L-inf budgets 2, 4, 8 /255
+  Noise levels t      25, 50, 100 (out of 1000)
+                      alpha_bar = 0.991, 0.970, 0.895
+  Noise draws         K = 2 per image, scores averaged
+  Reconstruction      add noise to step t, then one-step prediction of the clean image
+  Scores              pix = mean squared difference between image and reconstruction
+                      kl  = KL divergence between the classifier's prediction on the
+                            image and on its reconstruction
+  Detection task      clean correctly classified images (negatives) versus
+                      successful adversarial images (positives)
+
+1.2 Attack success rates
+------------------------
+  Attack     ASR (cal)   ASR (eval)   Successful adversarials (eval)
+  FGSM 2/255   0.721       0.676        307
+  FGSM 4/255   0.903       0.890        404
+  FGSM 8/255   0.956       0.936        425
+  PGD  2/255   0.898       0.907        412
+  PGD  4/255   1.000       1.000        454
+  PGD  8/255   1.000       1.000        454
+
+1.3 Clean-image score medians (calibration split)
+-------------------------------------------------
+  t      pix        kl
+  25     0.00043    0.00275
+  50     0.00097    0.00719
+  100    0.00221    0.01683
+
+1.4 Ablation: AUROC on the evaluation split, all score types and noise levels
+-----------------------------------------------------------------------------
+  Config    FGSM@2  FGSM@4  FGSM@8  PGD@2  PGD@4  PGD@8   Mean
+  pix@25    0.623   0.809   0.993   0.570  0.725  0.960   0.780
+  kl@25     0.972   0.929   0.856   0.980  0.926  0.646   0.885
+  pix@50    0.592   0.691   0.950   0.540  0.621  0.833   0.705
+  kl@50     0.968   0.961   0.920   0.979  0.965  0.914   0.951
+  pix@100   0.550   0.600   0.804   0.511  0.555  0.674   0.616
+  kl@100    0.946   0.953   0.946   0.961  0.964  0.950   0.953
+
+  What the table shows:
+  - The kl score beats the pix score on mean AUROC at every noise level.
+  - The pix score only works for large perturbations at low noise
+    (0.993 on FGSM 8/255 at t=25) and is near chance for small ones
+    (0.511 on PGD 2/255 at t=100).
+  - The kl score at low noise (t=25) is best on small perturbations
+    (0.980 on PGD 2/255) but drops to 0.646 on PGD 8/255.
+  - The kl score at t=100 is the most even across attacks (0.946 to 0.964).
+
+1.5 Headline detector: kl@100
+-----------------------------
+  Chosen on the calibration split only (highest mean calibration AUROC).
+  Threshold 2.100973, set so 5% of clean calibration images are flagged.
+  False-positive rate on the evaluation split: 4.6%.
+
+  Attack       AUROC    Detected at threshold (TPR)   n
+  FGSM 2/255   0.946    66.8%                         307
+  FGSM 4/255   0.953    72.3%                         404
+  FGSM 8/255   0.946    68.7%                         425
+  PGD  2/255   0.961    78.4%                         412
+  PGD  4/255   0.964    79.5%                         454
+  PGD  8/255   0.950    75.1%                         454
+
+1.6 Cost
+--------
+  Step                          ms per image   Relative to classifier
+  Classifier forward pass       0.25           1.0x
+  Detector score, t=25,  K=2    7.20           28.9x
+  Detector score, t=50,  K=2    7.14           28.6x
+  Detector score, t=100, K=2    7.03           28.2x
+
+  Peak GPU memory: 1318 MB.
+  Cost does not depend on t because reconstruction is a single model call
+  per noise draw.
+
+1.7 Adaptive attack (attacker knows the detector)
+-------------------------------------------------
+  100 evaluation images, budget 8/255, 20 steps for both attackers.
+  The adaptive attacker maximises classifier loss while pushing the kl@100
+  score below the threshold (penalty weight 2.0, one noise draw per step).
+
+  Attacker                  ASR    Detected among   Evasion   AUROC vs
+                                   successes        rate      clean
+  PGD, unaware of detector  1.00   78.0%            22%       0.947
+  Adaptive PGD              0.84   48.8%            43%       0.899
+
+  Evasion rate = share of the 100 images where the attack fooled the
+  classifier and also stayed under the detection threshold.
+  Knowing the detector roughly doubles evasion (22% to 43%), at the price
+  of a lower attack success rate (100% to 84%).
+
+1.8 Figures produced (embedded in the notebook; PNG files are on Google Drive)
+------------------------------------------------------------------------------
+  cifar10_detection.png   three panels: score distributions, ROC curves,
+                          AUROC by attack budget
+  flip_examples.png       original, attacked (PGD 4/255) and amplified
+                          perturbation for five images
+
+
+======================================================================
+2. MNIST PROOF OF CONCEPT (Phase 1, Gates 1-5)
+   Source: phase1_gate*.ipynb and phase1_results/, run on Apple M2 (MPS)
+======================================================================
+
+2.1 Setup
+---------
+  Classifier        Vecrist/mnist-pytorch-digit-classifiers (pretrained CNN),
+                    421,834 parameters
+  Diffusion model   1aurent/ddpm-mnist (pretrained DDPM), 1,065,153 parameters,
+                    1000 steps, linear betas 1e-4 to 0.02, epsilon prediction
+  Clean accuracy    99.03% on the full 10,000-image test set (matches model card)
+  Preprocessing     mean 0.1307, std 0.3081. Other choices tested:
+                    raw [0,1] gave 88.73%, [-1,1] gave 45.77%
+  Development pool  MNIST test indices 9000-9999; 987 correctly classified
+  Reconstruction    noise to step t_start, then multi-step reverse denoising
+                    with NFE model calls (eta=1 DDPM, eta=0 DDIM)
+
+2.2 Attack success rates (Gate 2, 987 correctly classified images)
+------------------------------------------------------------------
+  Attack   eps    Successes   Success rate   Mean L2   Confidence on
+                                                       wrong class
+  FGSM     0.05    27          2.7%          1.05      0.716
+  PGD      0.05    62          6.3%          1.00      0.792
+  FGSM     0.10   123         12.5%          2.10      0.737
+  PGD      0.10   502         50.9%          1.94      0.846
+  FGSM     0.20   575         58.3%          4.17      0.725
+  PGD      0.20   987        100.0%          3.73      0.987
+
+2.3 Reconstruction quality and speed (Gate 3, batch of images)
+--------------------------------------------------------------
+  t_start  NFE  eta   MSE       PSNR (dB)   ms per image
+  100      10   1.0   0.00308   25.29       17.3
+  100      10   0.0   0.00202   27.13       17.2
+  100      25   1.0   0.00328   24.98       44.3
+  100      25   0.0   0.00205   27.07       42.7
+  100      50   1.0   0.00336   24.91       86.1
+  100      50   0.0   0.00207   27.04       85.6
+  250      10   1.0   0.01110   19.83       17.3
+  250      10   0.0   0.00797   21.37       17.2
+  250      25   1.0   0.01215   19.41       43.0
+  250      25   0.0   0.00822   21.24       42.9
+  250      50   1.0   0.01213   19.44       85.6
+  250      50   0.0   0.00831   21.19       86.7
+
+  MSE of the noisy input before denoising: 0.0297 (t=100), 0.2325 (t=250).
+  Cost is about 1.72 ms per model call per image, so time grows linearly
+  with NFE. More steps did not improve reconstruction quality.
+
+2.4 Clean-image stability (Gate 4, 200 clean images)
+----------------------------------------------------
+  t_start  NFE  eta   Accuracy after   Prediction   pred_l1   feat_l2   pix_l2
+                      reconstruction   flip rate    mean      mean      mean
+  100      10   1.0   98.5%            0.0%         0.0046    0.073     1.51
+  100      10   0.0   98.5%            0.0%         0.0021    0.058     1.24
+  100      25   1.0   98.5%            0.0%         0.0060    0.076     1.60
+  100      25   0.0   98.5%            0.0%         0.0022    0.058     1.25
+  100      50   1.0   98.5%            0.0%         0.0061    0.077     1.63
+  100      50   0.0   98.5%            0.0%         0.0022    0.058     1.25
+  250      10   1.0   97.5%            1.0%         0.0198    0.158     2.98
+  250      10   0.0   98.0%            0.5%         0.0140    0.132     2.51
+  250      25   1.0   97.0%            1.5%         0.0299    0.165     3.14
+  250      25   0.0   98.0%            0.5%         0.0145    0.133     2.55
+  250      50   1.0   97.0%            1.5%         0.0327    0.170     3.19
+  250      50   0.0   98.0%            0.5%         0.0147    0.134     2.56
+
+  At t_start=100 no clean prediction changed. At t_start=250, 0.5% to 1.5% did.
+
+2.5 Pilot: 20 clean images and their matched FGSM and PGD versions (Gate 5)
+---------------------------------------------------------------------------
+  Attack strength eps = 0.1. The 20 images are the first in dataset order
+  where both attacks succeeded. Clean and adversarial partners were
+  reconstructed with identical noise.
+
+  Prediction changed after reconstruction (out of 20):
+  t_start  NFE  eta   Clean   FGSM   PGD   ms per image
+  100      10   1.0   0       19     18     36.1
+  100      10   0.0   0       18     18     37.2
+  100      50   1.0   0       17     17    155.9
+  100      50   0.0   0       18     17    131.2
+  250      10   1.0   1       19     19     25.9
+  250      10   0.0   1       19     19     25.8
+  250      50   1.0   1       18     18    155.6
+  250      50   0.0   1       19     19    157.5
+
+  True digit recovered after reconstruction (out of 20), i.e. the attack
+  was undone: clean 19-20, FGSM 17-19, PGD 17-19 across all settings.
+
+  Median scores:
+  t_start  NFE  eta   pred_l1                    feat_l2
+                      clean    FGSM    PGD       clean   FGSM    PGD
+  100      10   1.0   0.0005   1.534   1.972     0.092   0.378   0.512
+  100      10   0.0   0.0009   1.528   1.942     0.071   0.320   0.446
+  100      50   1.0   0.0007   1.539   1.964     0.095   0.391   0.502
+  100      50   0.0   0.0009   1.527   1.936     0.071   0.315   0.445
+  250      10   1.0   0.0011   1.624   1.982     0.230   0.516   0.615
+  250      10   0.0   0.0012   1.562   1.971     0.163   0.410   0.513
+  250      50   1.0   0.0014   1.668   1.982     0.274   0.491   0.655
+  250      50   0.0   0.0014   1.568   1.967     0.165   0.406   0.516
+
+  Median pixel distance (pix_l2): clean 1.26-3.42, FGSM 1.96-4.00,
+  PGD 1.84-3.95 depending on setting.
+
+  Pairs where the adversarial image scored higher than its clean partner
+  (out of 20): pred_l1 18-20, feat_l2 19-20, pix_l2 20, for both attacks
+  at every setting.
+
+  Peak memory for the pilot: 452 MB.
+
+2.6 What was not run on MNIST
+-----------------------------
+  The full evaluation (Gate 6: calibration and evaluation splits, AUROC,
+  TPR/FPR, blur and median-filter baselines) was never run. The MNIST
+  results above are a 20-pair pilot only.
+
+
+======================================================================
+3. CAVEATS THAT APPLY TO THESE NUMBERS
+======================================================================
+
+  - Every experiment used a single random seed; there are no confidence
+    intervals or repeated runs.
+  - No non-diffusion baseline (Gaussian blur, median filter) was run on
+    either dataset, so these results do not show whether diffusion beats
+    a cheap filter.
+  - The CIFAR-10 and MNIST pipelines differ: CIFAR-10 uses a one-step
+    reconstruction and a KL score; MNIST uses multi-step denoising and
+    L1 / feature scores. Their numbers are not directly comparable.
+  - The CIFAR-10 adaptive attack used 100 images and one noise draw per
+    step. A stronger adaptive attacker would likely evade more often.
+  - Detection is measured only on clean images the classifier gets right
+    versus attacks that succeeded. Failed attacks and misclassified clean
+    images are excluded.
+  - The MNIST pilot's 20 pairs were selected as cases where both attacks
+    succeeded, so they are not a random sample.
+  - Timings come from different hardware: CIFAR-10 on a Colab GPU, MNIST
+    on an Apple M2.

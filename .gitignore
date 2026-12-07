@@ -1,0 +1,24 @@
+# OS / editor
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+
+# Datasets (downloaded automatically by the notebooks)
+data/
+phase1/MNIST/
+LCC_FASD/
+
+# Model weights and other large or regenerable binaries
+*.pth
+*.pkl
+phase1_results/gate2_dev_attacks.pt
+
+# Face images
+test_face_images/
+
+# Stray empty file
+/p
+
+# Face anti-spoofing work (not part of this project yet)
+face_antispoof_baseline.ipynb
+results/

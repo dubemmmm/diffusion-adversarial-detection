@@ -1,0 +1,102 @@
+{
+  "created_utc": "2026-10-20T23:51:40Z",
+  "device": "mps",
+  "versions": {
+    "torch": "2.7.0",
+    "diffusers": "0.41.0",
+    "platform": "macOS-15.4.1-arm64-arm-64bit"
+  },
+  "config": {
+    "classifier_repo": "Vecrist/mnist-pytorch-digit-classifiers",
+    "classifier_file": "MNIST_CNNmodel_weights.pth",
+    "classifier_revision": null,
+    "diffusion_repo": "1aurent/ddpm-mnist",
+    "diffusion_revision": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+    "data_root": "./data",
+    "out_dir": "./phase1_results",
+    "dev_pool_start": 9000,
+    "noise_seed": 1234,
+    "reverse_seed": 1235,
+    "t_starts": [
+      100,
+      250
+    ],
+    "nfes": [
+      10,
+      25,
+      50
+    ],
+    "etas": [
+      1.0,
+      0.0
+    ],
+    "pilot_t_starts": [
+      100,
+      250
+    ],
+    "pilot_nfes": [
+      10,
+      50
+    ],
+    "pilot_etas": [
+      1.0,
+      0.0
+    ],
+    "n_pilot": 20,
+    "pilot_eps": 0.1,
+    "attack_file": "gate2_dev_attacks.pt",
+    "n_images": 200,
+    "batch_n": 16,
+    "feat_eps": 1e-08,
+    "gate3_ms_per_call": 1.725
+  },
+  "pilot_ids": [
+    9012,
+    9016,
+    9023,
+    9024,
+    9025,
+    9036,
+    9043,
+    9044,
+    9051,
+    9054,
+    9069,
+    9071,
+    9110,
+    9123,
+    9139,
+    9158,
+    9173,
+    9202,
+    9253,
+    9259
+  ],
+  "attack_keys": {
+    "FGSM": "fgsm_eps0.1",
+    "PGD": "pgd_eps0.1"
+  },
+  "selection_rule": "first 20 images in dataset order where both FGSM and PGD succeeded at eps 0.1",
+  "pairing": "clean and adversarial images are reconstructed with identical seeds and batch layout",
+  "extra_baseline": "1 - max softmax probability on the original image (no diffusion)",
+  "checks_passed": [
+    "clean pilot images are exactly the original MNIST test images with those ids",
+    "saved true digits match MNIST for those ids",
+    "FGSM: same shape as the clean group",
+    "FGSM: pixels inside [0,1]",
+    "FGSM: no pixel moved more than eps (max 0.1000 vs 0.1)",
+    "FGSM: every image differs from its clean partner",
+    "FGSM: the live classifier is fooled on all 20",
+    "PGD: same shape as the clean group",
+    "PGD: pixels inside [0,1]",
+    "PGD: no pixel moved more than eps (max 0.1000 vs 0.1)",
+    "PGD: every image differs from its clean partner",
+    "PGD: the live classifier is fooled on all 20",
+    "the live classifier is right on all 20 clean images",
+    "confidence baseline is in [0, 1)",
+    "same seeds and same inputs give identical reconstructions (eta=1)",
+    "so scores of identical pairs are identical",
+    "with shared noise, the noisy pair differs only by the scaled attack perturbation"
+  ],
+  "peak_rss_mb": 452.378624
+}

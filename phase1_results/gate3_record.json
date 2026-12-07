@@ -1,0 +1,112 @@
+{
+  "created_utc": "2026-10-15T20:00:54Z",
+  "versions": {
+    "torch": "2.7.0",
+    "diffusers": "0.41.0",
+    "platform": "macOS-15.4.1-arm64-arm-64bit"
+  },
+  "config": {
+    "diffusion_repo": "1aurent/ddpm-mnist",
+    "diffusion_revision": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+    "data_root": "./data",
+    "out_dir": "./phase1_results",
+    "dev_pool_start": 9000,
+    "seed": 1234,
+    "noise_seed": 1234,
+    "reverse_seed": 1235,
+    "t_starts": [
+      100,
+      250
+    ],
+    "nfes": [
+      10,
+      25,
+      50
+    ],
+    "etas": [
+      1.0,
+      0.0
+    ],
+    "batch_n": 16,
+    "n_timing_repeats": 3
+  },
+  "denoiser_device": "mps",
+  "sampler": "generalized DDPM/DDIM with step skipping, written by hand; eta=1 is DDPM ancestral (matches the checkpoint's fixed_small variance when no steps are skipped), eta=0 is DDIM",
+  "model_input_range": "[-1,1] (verified in Gate 0)",
+  "timestep_rule": "np.linspace(t_start, 0, nfe) rounded; NFE <= t_start + 1; final jump goes to abar=1",
+  "smoke_test": {
+    "t_start": 250,
+    "nfe": 50,
+    "ms_cpu": 496.904805690671,
+    "ms_gpu": 939.9384723510593
+  },
+  "per_image_per_call_ms_batched": 1.724797006463632,
+  "reference_mse": {
+    "blank": 0.12715698778629303,
+    "different_digit": 0.14567413926124573
+  },
+  "peak_rss_mb": 402.325504,
+  "mps_memory_mb": [
+    4.273664,
+    111.558656
+  ],
+  "checks_passed": [
+    "abar is strictly decreasing, between 0 and 1, abar[0] is about 0.9999",
+    "ABAR matches the scheduler's own table",
+    "forward_noise == scheduler.add_noise at t=0",
+    "forward_noise == scheduler.add_noise at t=100",
+    "forward_noise == scheduler.add_noise at t=250",
+    "forward_noise == scheduler.add_noise at t=999",
+    "make_timesteps(t_start=100, nfe=1) is valid",
+    "make_timesteps(t_start=100, nfe=10) is valid",
+    "make_timesteps(t_start=250, nfe=50) is valid",
+    "make_timesteps(t_start=20, nfe=21) is valid",
+    "make_timesteps(t_start=999, nfe=50) is valid",
+    "asking for more steps than exist raises an error",
+    "t_start out of range raises an error",
+    "eta=1 jitter variance equals DDPM fixed_small at t=5",
+    "eta=1 jitter variance equals DDPM fixed_small at t=100",
+    "eta=1 jitter variance equals DDPM fixed_small at t=500",
+    "eta=1 jitter variance equals DDPM fixed_small at t=900",
+    "reverse_step == DDPMScheduler.step for one jump (max difference 7.15e-07)",
+    "NFE counted correctly: t_start=100, nfe=7 -> 7 model calls",
+    "NFE counted correctly: t_start=250, nfe=7 -> 7 model calls",
+    "NFE counted correctly: t_start=250, nfe=10 -> 10 model calls",
+    "NFE counted correctly: t_start=100, nfe=10 -> 10 model calls",
+    "same noise seed -> identical noisy image for different NFE",
+    "same seeds -> same reconstruction (eta=1)",
+    "eta=1: a different cleaning-seed changes the result",
+    "eta=0: the cleaning-seed does not matter (deterministic)",
+    "t_start=100, nfe=10, eta=1.0: shape [B,1,28,28] (one channel, nothing expanded)",
+    "t_start=100, nfe=10, eta=1.0: all values finite",
+    "t_start=100, nfe=10, eta=1.0: pixels in [0,1]",
+    "t_start=100, nfe=10, eta=1.0: raw output was already inside [-1,1] before any clamping",
+    "t_start=100, nfe=10, eta=1.0: float32",
+    "t_start=250, nfe=5, eta=0.0: shape [B,1,28,28] (one channel, nothing expanded)",
+    "t_start=250, nfe=5, eta=0.0: all values finite",
+    "t_start=250, nfe=5, eta=0.0: pixels in [0,1]",
+    "t_start=250, nfe=5, eta=0.0: raw output was already inside [-1,1] before any clamping",
+    "t_start=250, nfe=5, eta=0.0: float32",
+    "t_start=20, nfe=21, eta=1.0  (full chain, no skipped steps): shape [B,1,28,28] (one channel, nothing expanded)",
+    "t_start=20, nfe=21, eta=1.0  (full chain, no skipped steps): all values finite",
+    "t_start=20, nfe=21, eta=1.0  (full chain, no skipped steps): pixels in [0,1]",
+    "t_start=20, nfe=21, eta=1.0  (full chain, no skipped steps): raw output was already inside [-1,1] before any clamping",
+    "t_start=20, nfe=21, eta=1.0  (full chain, no skipped steps): float32",
+    "t_start=60, nfe=1, eta=1.0: shape [B,1,28,28] (one channel, nothing expanded)",
+    "t_start=60, nfe=1, eta=1.0: all values finite",
+    "t_start=60, nfe=1, eta=1.0: pixels in [0,1]",
+    "t_start=60, nfe=1, eta=1.0: raw output was already inside [-1,1] before any clamping",
+    "t_start=60, nfe=1, eta=1.0: float32",
+    "at t_start=250 reconstruction is closer to the original than the noisy image (MSE 0.0121 vs 0.2325)",
+    "CPU single image: shape [B,1,28,28] (one channel, nothing expanded)",
+    "CPU single image: all values finite",
+    "CPU single image: pixels in [0,1]",
+    "CPU single image: raw output was already inside [-1,1] before any clamping",
+    "CPU single image: float32",
+    "MPS single image: shape [B,1,28,28] (one channel, nothing expanded)",
+    "MPS single image: all values finite",
+    "MPS single image: pixels in [0,1]",
+    "MPS single image: raw output was already inside [-1,1] before any clamping",
+    "MPS single image: float32"
+  ]
+}

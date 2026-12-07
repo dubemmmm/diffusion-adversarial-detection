@@ -1,0 +1,11 @@
+torch
+torchvision
+diffusers
+huggingface_hub
+safetensors
+datasets
+numpy
+pandas
+matplotlib
+scikit-learn
+tqdm

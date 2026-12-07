@@ -1,0 +1,56 @@
+{
+  "created_utc": "2026-10-15T18:58:06Z",
+  "torch": "2.7.0",
+  "platform": "macOS-15.4.1-arm64-arm-64bit",
+  "device": "mps",
+  "config": {
+    "classifier_repo": "Vecrist/mnist-pytorch-digit-classifiers",
+    "classifier_file": "MNIST_CNNmodel_weights.pth",
+    "classifier_revision": null,
+    "data_root": "./data",
+    "out_dir": "./phase1_results",
+    "dev_pool_start": 9000,
+    "attack_batch_size": 250,
+    "seed": 1234,
+    "epsilons": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "pgd_steps": 10,
+    "pgd_alpha_factor": 2.5,
+    "n_example_cols": 6
+  },
+  "seed": 1234,
+  "population": "dev pool test indices 9000..9999, restricted to images the classifier classified correctly",
+  "n_dev_images": 1000,
+  "clean_accuracy_dev": 0.9869999885559082,
+  "n_attacked": 987,
+  "attack_type": "untargeted, classifier-only (non-adaptive)",
+  "pgd": {
+    "steps": 10,
+    "alpha_rule": "alpha = pgd_alpha_factor * eps / steps",
+    "random_start": true
+  },
+  "checks_passed": [
+    "selected test images are all correctly classified",
+    "labels look right: int64, 0..9, one per image",
+    "FGSM: same shape, finite numbers",
+    "FGSM: pixels stay inside [0,1]",
+    "FGSM: no pixel moved more than eps (max change 0.1000 vs eps 0.1)",
+    "FGSM: image actually changed",
+    "PGD: same shape, finite numbers",
+    "PGD: pixels stay inside [0,1]",
+    "PGD: no pixel moved more than eps (max change 0.1000 vs eps 0.1)",
+    "PGD: image actually changed",
+    "attacks did not modify the original images",
+    "attacks did not change the model (weights and BatchNorm stats)",
+    "model is still in eval mode",
+    "FGSM with eps=0 returns the original",
+    "PGD with eps=0 returns the original",
+    "PGD is repeatable with the same seed",
+    "FGSM raises the loss (0.006 -> 0.453)",
+    "PGD raises the loss (0.006 -> 1.919)",
+    "attack refuses to run inside inference_mode"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "created_utc": "2026-10-19T01:52:06Z",
+  "versions": {
+    "torch": "2.7.0",
+    "diffusers": "0.41.0",
+    "platform": "macOS-15.4.1-arm64-arm-64bit"
+  },
+  "device": "mps",
+  "config": {
+    "classifier_repo": "Vecrist/mnist-pytorch-digit-classifiers",
+    "classifier_file": "MNIST_CNNmodel_weights.pth",
+    "classifier_revision": null,
+    "diffusion_repo": "1aurent/ddpm-mnist",
+    "diffusion_revision": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+    "data_root": "./data",
+    "out_dir": "./phase1_results",
+    "dev_pool_start": 9000,
+    "noise_seed": 1234,
+    "reverse_seed": 1235,
+    "t_starts": [
+      100,
+      250
+    ],
+    "nfes": [
+      10,
+      25,
+      50
+    ],
+    "etas": [
+      1.0,
+      0.0
+    ],
+    "n_images": 200,
+    "batch_n": 16,
+    "feat_eps": 1e-08,
+    "gate3_ms_per_call": 1.725
+  },
+  "feature_layer": "classifier[2], ReLU after Linear(3136,128), 128 features",
+  "scores": [
+    "pred_l1",
+    "pred_js",
+    "feat_l2",
+    "feat_cos",
+    "class_flip",
+    "pix_l2",
+    "pix_mae"
+  ],
+  "population": "first 200 dev-pool images (test indices 9000..9199), CLEAN only",
+  "checks_passed": [
+    "features have shape [16,128]",
+    "features are finite and non-negative (they come out of a ReLU)",
+    "hooked features equal the layer computed by hand",
+    "hooked pipeline gives the same logits as the plain classifier",
+    "a single image gives the same features as its row inside a batch (stable ordering)",
+    "shuffling the images shuffles the feature rows the same way",
+    "chunk size does not change the features",
+    "different images give different features (hook is not returning stale data)",
+    "identical inputs give score 0 for every score",
+    "swapping original and reconstruction does not change any score",
+    "pred_l1 stays in [0, 2]",
+    "pred_js stays in [0, ln 2]",
+    "feat_l2 stays in [0, sqrt 2] (features are non-negative)",
+    "feat_cos stays in [0, 1]",
+    "class_flip is 0 or 1",
+    "feat_l2 squared equals 2 times feat_cos for unit vectors",
+    "scaling a feature vector by 3 does not change the feature scores",
+    "opposite one-hot predictions give pred_l1 = 2 and pred_js = ln 2",
+    "those same predictions count as a class flip",
+    "an all-ones difference image gives pix_l2 = 28 and pix_mae = 1",
+    "zero feature vectors give finite scores (no NaN)",
+    "two zero feature vectors count as no change",
+    "one zero and one non-zero vector count as maximal change (1 and 1)",
+    "compute_scores has no label argument",
+    "scores are deterministic",
+    "scores on real reconstructions: right shape, finite",
+    "a real reconstruction always changes some pixels (pix_l2 > 0)"
+  ],
+  "gate3_regression_mse": 0.01214719656854868,
+  "peak_rss_mb": 432.259072
+}

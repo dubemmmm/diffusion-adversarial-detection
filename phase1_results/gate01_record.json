@@ -1,0 +1,146 @@
+{
+  "created_utc": "2026-10-15T18:27:46Z",
+  "versions": {
+    "python": "3.11.5",
+    "torch": "2.7.0",
+    "torchvision": "0.22.0",
+    "diffusers": "0.41.0",
+    "huggingface_hub": "1.33.0",
+    "platform": "macOS-15.4.1-arm64-arm-64bit"
+  },
+  "device": "mps",
+  "denoiser_device": "mps",
+  "seed": 1234,
+  "config": {
+    "classifier_repo": "Vecrist/mnist-pytorch-digit-classifiers",
+    "classifier_file": "MNIST_CNNmodel_weights.pth",
+    "diffusion_repo": "1aurent/ddpm-mnist",
+    "diffusion_revision": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+    "data_root": "./data",
+    "out_dir": "./phase1_results",
+    "dev_pool_start": 9000,
+    "n_sanity": 100,
+    "eval_batch_size": 256,
+    "small_batch_size": 16,
+    "max_download_mb": 50,
+    "seed": 1234
+  },
+  "assets": {
+    "classifier_weights": {
+      "repo": "Vecrist/mnist-pytorch-digit-classifiers",
+      "file": "MNIST_CNNmodel_weights.pth",
+      "requested_revision": null,
+      "resolved_commit": "574952b057f9e9858efdcddd1404a8c105cb5d7b",
+      "license_from_card": "mit",
+      "size_bytes": 1695381,
+      "sha256": "c59e5c511d4cb1c215ca5033b598d1a5ddcec033219f41655b0c54bb56526972",
+      "url": "https://huggingface.co/Vecrist/mnist-pytorch-digit-classifiers/resolve/574952b057f9e9858efdcddd1404a8c105cb5d7b/MNIST_CNNmodel_weights.pth"
+    },
+    "diffusion_unet_config": {
+      "repo": "1aurent/ddpm-mnist",
+      "file": "config.json",
+      "requested_revision": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+      "resolved_commit": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+      "license_from_card": "mit",
+      "size_bytes": 880,
+      "sha256": "b5777edc709c7d1d3e7f1ce450b4aaca0005798d7426ab54046c20736d5ea792",
+      "url": "https://huggingface.co/1aurent/ddpm-mnist/resolve/e6ee37a720cd5c9b48fa5be809e5926f49f38246/config.json"
+    },
+    "diffusion_scheduler_config": {
+      "repo": "1aurent/ddpm-mnist",
+      "file": "scheduler_config.json",
+      "requested_revision": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+      "resolved_commit": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+      "license_from_card": "mit",
+      "size_bytes": 467,
+      "sha256": "c825f4724f6505fb22e047efbd2a0fbc9a66e4fb903653ef1f40fecb244d63b8",
+      "url": "https://huggingface.co/1aurent/ddpm-mnist/resolve/e6ee37a720cd5c9b48fa5be809e5926f49f38246/scheduler_config.json"
+    },
+    "diffusion_unet_weights": {
+      "repo": "1aurent/ddpm-mnist",
+      "file": "diffusion_pytorch_model.safetensors",
+      "requested_revision": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+      "resolved_commit": "e6ee37a720cd5c9b48fa5be809e5926f49f38246",
+      "license_from_card": "mit",
+      "size_bytes": 4288156,
+      "sha256": "5af709d4b2efeda2a3c1f5015bbaf2f8bfad5b82d6ea63efbf4f6b7188a5c0b4",
+      "url": "https://huggingface.co/1aurent/ddpm-mnist/resolve/e6ee37a720cd5c9b48fa5be809e5926f49f38246/diffusion_pytorch_model.safetensors"
+    }
+  },
+  "classifier": {
+    "fc_in": 3136,
+    "conv_padding": 1,
+    "n_params": 421834,
+    "preprocessing_chosen": "mnist_mean_std",
+    "mean_std": [
+      0.1307,
+      0.3081
+    ],
+    "preprocessing_results": {
+      "raw_0_1": {
+        "acc_sanity100": 0.89,
+        "acc_full10k": 0.8873
+      },
+      "mnist_mean_std": {
+        "acc_sanity100": 0.97,
+        "acc_full10k": 0.9903
+      },
+      "minus1_1": {
+        "acc_sanity100": 0.6,
+        "acc_full10k": 0.4577
+      }
+    },
+    "acc_sanity100": 0.97,
+    "acc_full10k": 0.9903,
+    "card_claimed_acc": 0.9903,
+    "ms_per_batch16": 0.9559916506987065
+  },
+  "diffusion": {
+    "n_params": 1065153,
+    "ms_per_single_forward": 20.106685400241986,
+    "input_range_test": {
+      "wins_for_minus1_1": 3,
+      "n_timesteps": 3,
+      "mse": {
+        "50|minus1_1": 0.09669504314661026,
+        "50|zero_1": 0.37787923216819763,
+        "150|minus1_1": 0.04676078259944916,
+        "150|zero_1": 0.1629721224308014,
+        "300|minus1_1": 0.028375564143061638,
+        "300|zero_1": 0.0886332094669342
+      }
+    },
+    "scheduler": {
+      "num_train_timesteps": 1000,
+      "beta_start": 0.0001,
+      "beta_end": 0.02,
+      "beta_schedule": "linear",
+      "prediction_type": "epsilon",
+      "variance_type": "fixed_small",
+      "clip_sample": true,
+      "timestep_spacing": "leading"
+    }
+  },
+  "dev_pool": {
+    "start": 9000,
+    "end": 9999
+  },
+  "checks_passed": [
+    "data shape/dtype/range",
+    "logits shape [B,10] and finite",
+    "eval() is deterministic (dropout off, BN uses running stats)",
+    "all parameters frozen",
+    "batch invariance (single vs batched row)",
+    "wrapper == manual (x-mean)/std",
+    "input gradient finite and non-zero",
+    "no gradients on weights",
+    "mps vs cpu logits agree",
+    "accuracy on 100 sanity images >= 0.95",
+    "accuracy on full test set >= 0.97",
+    "unet in/out channels = 1, sample_size = 28",
+    "scheduler: 1000 steps, linear, epsilon prediction",
+    "betas run 1e-4 to 0.02",
+    "unet output shape [1,1,28,28] and finite"
+  ],
+  "peak_rss_mb": 369.62304
+}

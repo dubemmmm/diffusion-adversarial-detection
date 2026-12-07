@@ -1,0 +1,19 @@
+My proposed research roadmap
+
+
+
+Phase 1: MNIST — Proof of concept
+Train a small CNN, generate adversarial images using FGSM, and test whether diffusion-based reconstruction consistency helps detect them.
+Goal: Get a working pipeline without expensive computation.
+
+
+
+Phase 2: CIFAR-10 — Course research
+Evaluate prediction and feature consistency across clean and adversarial images, comparing diffusion with simpler denoising methods.
+Goal: Produce meaningful experimental results and a research report.
+
+
+
+Phase 3: Facial recognition — Potential thesis
+Investigate whether diffusion-based reconstruction can detect adversarial identity manipulation using changes in facial embeddings.
+Goal: Identify a specific research gap and develop a novel method.
