@@ -86,6 +86,10 @@ The MNIST notebooks were run with torch 2.7.0, torchvision 0.22.0, diffusers 0.4
 
 **MNIST.** Run the `phase1_gate*` notebooks in order (0-1, 2, 3, 4, 5). They run on a laptop CPU or Apple GPU, download MNIST and both pretrained models from Hugging Face, and write to `phase1_results/`. Gate 5 reads `phase1_results/gate2_dev_attacks.pt`, which is produced by the Gate 2 notebook and is not stored in this repository because of its size.
 
+## Credits
+
+The experiment evaluation was done by Kendrian Sanders.
+
 ## Pretrained models and data
 
 - MNIST classifier: [`Vecrist/mnist-pytorch-digit-classifiers`](https://huggingface.co/Vecrist/mnist-pytorch-digit-classifiers)
